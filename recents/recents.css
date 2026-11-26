@@ -1,0 +1,89 @@
+/* Match the existing desktop windows, including their maximized size. */
+#window-recents {
+  left: 2.5% !important;
+  top: 7% !important;
+  width: 83%;
+  height: 84%;
+}
+#window-recents.is-maximized {
+  left: 1.2% !important;
+  top: 6.2% !important;
+  width: 84.5%;
+  height: 85.8%;
+}
+#window-recents .recents-content {
+  padding: clamp(10px, 1.5cqw, 22px);
+  background: linear-gradient(135deg, #f7f8f7, #e9eae8);
+}
+#window-recents .recents-intro {
+  margin: 0 0 16px;
+  color: #555852;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.recents-content [hidden] { display: none !important; }
+#recents-sections { display: grid; gap: 12px; }
+.recents-section {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #dadcd6;
+  border-radius: 10px;
+  background: #ffffffde;
+}
+#window-recents .recents-section h3 {
+  margin: 0 0 10px;
+  color: #343b31;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.recents-list { list-style: none; margin: 0; padding: 0; }
+.recents-item + .recents-item {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e7e9e3;
+}
+.recents-title {
+  color: #1a1d18;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+a.recents-title {
+  text-decoration: underline;
+  text-decoration-color: #a8b49f;
+  text-underline-offset: 3px;
+}
+a.recents-title:hover { color: #4a613c; text-decoration-color: currentColor; }
+#window-recents .recents-detail,
+#window-recents .recents-empty,
+#window-recents .recents-status {
+  color: #74796f;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+#window-recents .recents-note {
+  margin: 5px 0 0;
+  color: #4e5449;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.recents-detail { overflow-wrap: anywhere; }
+.recents-retry {
+  margin-top: 12px;
+  border: 1px solid #cdd2c8;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: #fff;
+  color: #343b31;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.recents-retry:hover { background: #edf1e9; }
+@media (max-aspect-ratio: 1 / 1) {
+  #window-recents { top: 1.5% !important; }
+  #window-recents .recents-content { padding: 8px; }
+  .recents-section { padding: 10px 12px; }
+}

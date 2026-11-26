@@ -108,7 +108,6 @@
     lastTrigger = trigger;
     document.getElementById("trip-title").textContent = trip.title;
     document.getElementById("trip-location").textContent = trip.location || "";
-    optionalText("trip-date", trip.date);
     optionalText("trip-bio", trip.bio);
     const photos = document.getElementById("trip-photos");
     photos.replaceChildren();

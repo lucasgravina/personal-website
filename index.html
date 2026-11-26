@@ -819,19 +819,20 @@
       gap: clamp(5px, 0.7cqw, 10px);
     }
 
-    .about-links a {
+    .about-links :is(a, button) {
       padding: clamp(4px, 0.55cqw, 8px) clamp(7px, 0.9cqw, 13px);
       border: 1px solid rgba(0, 0, 0, 0.12);
       border-radius: 999px;
       color: #1a1a19;
       background: rgba(247, 247, 244, 0.88);
+      cursor: pointer;
       font-size: clamp(8px, 0.84cqw, 12px);
       font-weight: 650;
       text-decoration: none;
       transition: color 120ms ease, background 120ms ease, transform 120ms ease;
     }
 
-    .about-links a:hover {
+    .about-links :is(a, button):hover {
       color: white;
       background: #171716;
       transform: translateY(-1px);
@@ -2140,7 +2141,7 @@
       font-size: clamp(9.5px, 0.9cqw, 12px);
     }
 
-    .about-links a {
+    .about-links :is(a, button) {
       font-size: clamp(10px, 0.9cqw, 12px);
     }
 
@@ -2450,7 +2451,7 @@
         gap: 3px;
       }
 
-      #window-about .about-links a {
+      #window-about .about-links :is(a, button) {
         padding: 3px 6px;
       }
     }
@@ -2583,6 +2584,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="recents/recents.css?v=20261126" />
   <script>
     (() => {
       const syncViewportHeight = () => {
@@ -2853,6 +2855,7 @@
                 <h2>AI research,<br>product &amp; operations.</h2>
                 <p>Management Science &amp; Engineering and Computer Science student at Stanford. I love building and working on products, improving organizations around hard operational problems, and exploring and traveling the world.</p>
                 <div class="about-links">
+                  <button type="button" data-open="recents" aria-controls="window-recents" aria-expanded="false">My Recents</button>
                   <a href="mailto:lgravina@stanford.edu">Email ↗</a>
                   <a href="https://linkedin.com/in/lucas-gravina/" target="_blank" rel="noopener">LinkedIn ↗</a>
                   <a href="https://www.instagram.com/lucasgravina18/" target="_blank" rel="noopener">Instagram ↗</a>
@@ -2862,6 +2865,25 @@
                 <img src="assets/photos/photo-08.jpg" alt="Lucas Gravina outdoors" />
               </div>
             </div>
+          </div>
+        </article>
+
+        <article class="mac-window" id="window-recents" data-window="recents" aria-labelledby="recents-title">
+          <header class="window-titlebar">
+            <div class="traffic-lights">
+              <button class="traffic close" type="button" data-close aria-label="Close My Recents"></button>
+              <button class="traffic minimize" type="button" data-close aria-label="Minimize My Recents"></button>
+              <button class="traffic maximize" type="button" data-maximize aria-label="Maximize My Recents"></button>
+            </div>
+            <h2 class="window-title" id="recents-title">My Recents</h2>
+            <span></span>
+          </header>
+          <div class="window-content recents-content">
+            <p class="recents-intro">Films, songs, and other things I've been enjoying lately.</p>
+            <div id="recents-sections"></div>
+            <p class="recents-status" id="recents-status" role="status">Loading favorites…</p>
+            <button class="recents-retry" id="recents-retry" type="button" hidden>Try again</button>
+            <noscript><p>Enable JavaScript to see my recent favorites.</p></noscript>
           </div>
         </article>
 
@@ -3446,15 +3468,17 @@
         windowEl.classList.add("is-open");
         if (name === "maps") {
           const frame = windowEl.querySelector("[data-travel-map]");
-          if (frame.getAttribute("src") === "about:blank") frame.src = "map/?v=20260925-countries";
+          if (frame.getAttribute("src") === "about:blank") frame.src = "map/?v=20261126-no-dates";
         }
         setExpanded(name, true);
         focusWindow(windowEl);
+        if (name === "recents") windowEl.querySelector("[data-close]").focus({ preventScroll: true });
       }
 
       function closeWindow(windowEl) {
         windowEl.classList.remove("is-open", "is-maximized");
         setExpanded(windowEl.dataset.window, false);
+        if (windowEl.dataset.window === "recents") document.querySelector('[data-open="recents"]').focus({ preventScroll: true });
         if (windowEl.dataset.window === "spotify") resetSpotifyPlayer();
         if (windowEl.dataset.window === "maps") {
           windowEl.querySelector("[data-travel-map]").contentWindow.postMessage({ type: "travel-map:reset" }, location.origin);
@@ -3559,6 +3583,7 @@
       openWindow("about");
     })();
   </script>
+  <script src="recents/recents.js?v=20261126"></script>
   <script src="assets/music-recommendation.js"></script>
   <script src="assets/lamp-pull-chain.js"></script>
   <script>
