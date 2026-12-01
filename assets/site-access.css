@@ -37,5 +37,6 @@
 #window-netflix .window-titlebar{background:#202020;border-bottom:1px solid #ffffff0a;color:#a8a8a8}
 #window-netflix .window-title{color:#a8a8a8}
 #window-netflix .titlebar-action{color:#a8a8a8}
+.desktop-screen:has(#window-netflix.is-open) .folder-column{z-index:20}
 #window-netflix .window-content{display:block;padding:0;overflow:hidden;background:#141414}
 #window-netflix iframe{display:block;width:100%;height:100%;border:0;background:#141414}
