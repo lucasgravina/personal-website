@@ -2584,7 +2584,8 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="recents/recents.css?v=20261126" />
+  <link rel="stylesheet" href="assets/site-access.css?v=20261201" />
+  <script src="assets/site-access.js?v=20261201" defer></script>
   <script>
     (() => {
       const syncViewportHeight = () => {
@@ -2611,18 +2612,15 @@
     <div class="mobile-gate__content">
       <h1 id="mobile-gate-title">This site works best on desktop :)</h1>
       <nav class="mobile-gate__links" aria-label="Mobile links">
-        <a href="assets/Resume_Lucas_Gravina.pdf?v=20260925" download="Lucas_Gravina_Resume.pdf">Download résumé ↓</a>
+        <a href="#resume" data-resume-download>Download résumé ↓</a>
         <a href="map/">Travels ↗</a>
+        <a href="favorites/">Netflix ↗</a>
         <a href="mailto:lgravina@stanford.edu">Email ↗</a>
         <a href="https://linkedin.com/in/lucas-gravina/" target="_blank" rel="noopener">LinkedIn ↗</a>
       </nav>
     </div>
     <p class="mobile-gate__note">Open lucasgravina.com on a full-screen computer for the full site.</p>
   </section>
-
-  <header class="concept-header">
-    <h1 class="concept-name">Lucas Gravina</h1>
-  </header>
 
   <div class="desk-warmth" aria-hidden="true"></div>
   <div class="desk-darkness" aria-hidden="true"></div>
@@ -2681,12 +2679,12 @@
       <aside class="folders-callout" aria-hidden="true">
         <span>learn more about me</span>
         <svg class="folder-arrow-inline" viewBox="0 0 270 115">
-          <path d="M24 18C78 0 94 52 151 46C224 38 300 73 360 92" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="m341 78 21 15-26 8" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 18C78 0 94 52 151 46C224 38 287 98 333 147" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m312 140 23 10-4-25" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <svg class="folder-arrow-side" viewBox="0 0 230 135">
-          <path d="M116 40C80 46 90 32 36 28C-18 24-48 18-90 16" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="m-68 4-24 12 27 8" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M116 30C98 86 41 96 10 119C-15 137-38 145-66 149" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m-46 133-23 17 26 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </aside>
 
@@ -2831,10 +2829,10 @@
               <button class="traffic maximize" type="button" data-maximize aria-label="Maximize Resume"></button>
             </div>
             <h2 class="window-title">Resume</h2>
-            <a class="titlebar-action" href="assets/Resume_Lucas_Gravina.pdf?v=20260925" download="Lucas_Gravina_Resume.pdf">Download PDF ↓</a>
+            <a class="titlebar-action" href="#resume" data-resume-download>Download PDF ↓</a>
           </header>
           <div class="window-content">
-            <img class="resume-page" src="assets/resume-page.png?v=20260925" alt="Lucas Gravina résumé: Stanford University, Strategic Projects Intern at AfterQuery (June–August 2026), Origami, Archer Capital Group, Complymate, leadership, projects, and skills. Use Download PDF for the accessible document." />
+            <img class="resume-page" data-private-resume alt="Lucas Gravina résumé. Use Download PDF for the accessible document." />
           </div>
         </article>
 
@@ -2855,7 +2853,6 @@
                 <h2>AI research,<br>product &amp; operations.</h2>
                 <p>Management Science &amp; Engineering and Computer Science student at Stanford. I love building and working on products, improving organizations around hard operational problems, and exploring and traveling the world.</p>
                 <div class="about-links">
-                  <button type="button" data-open="recents" aria-controls="window-recents" aria-expanded="false">My Recents</button>
                   <a href="mailto:lgravina@stanford.edu">Email ↗</a>
                   <a href="https://linkedin.com/in/lucas-gravina/" target="_blank" rel="noopener">LinkedIn ↗</a>
                   <a href="https://www.instagram.com/lucasgravina18/" target="_blank" rel="noopener">Instagram ↗</a>
@@ -2868,23 +2865,17 @@
           </div>
         </article>
 
-        <article class="mac-window" id="window-recents" data-window="recents" aria-labelledby="recents-title">
+        <article class="mac-window" id="window-netflix" data-window="netflix">
           <header class="window-titlebar">
             <div class="traffic-lights">
-              <button class="traffic close" type="button" data-close aria-label="Close My Recents"></button>
-              <button class="traffic minimize" type="button" data-close aria-label="Minimize My Recents"></button>
-              <button class="traffic maximize" type="button" data-maximize aria-label="Maximize My Recents"></button>
+              <button class="traffic close" type="button" data-close aria-label="Close Netflix"></button>
+              <button class="traffic minimize" type="button" data-close aria-label="Minimize Netflix"></button>
+              <button class="traffic maximize" type="button" data-maximize aria-label="Maximize Netflix"></button>
             </div>
-            <h2 class="window-title" id="recents-title">My Recents</h2>
-            <span></span>
+            <h2 class="window-title">Netflix · My favorites</h2>
+            <a class="titlebar-action" href="favorites/" target="_blank" rel="noopener">Open full screen</a>
           </header>
-          <div class="window-content recents-content">
-            <p class="recents-intro">Films, songs, and other things I've been enjoying lately.</p>
-            <div id="recents-sections"></div>
-            <p class="recents-status" id="recents-status" role="status">Loading favorites…</p>
-            <button class="recents-retry" id="recents-retry" type="button" hidden>Try again</button>
-            <noscript><p>Enable JavaScript to see my recent favorites.</p></noscript>
-          </div>
+          <div class="window-content"><iframe data-netflix title="Lucas's favorite films and shows" src="about:blank"></iframe></div>
         </article>
 
         <article class="mac-window" id="window-experience" data-window="experience" style="--window-x:7%;--window-y:9%;">
@@ -3223,6 +3214,7 @@
               <path d="M4.8 8.8c4.8-1.4 10.3-.9 14 1.2M5.8 12.2c4.1-1.1 8.8-.7 12.1 1M6.8 15.3c3.3-.8 7-.5 9.8.8" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
             </svg>
           </button>
+          <button class="dock-icon dock-netflix" type="button" data-open="netflix" aria-label="Open Netflix" aria-controls="window-netflix" aria-expanded="false" title="Netflix"></button>
           <a class="dock-icon dock-mail" href="mailto:lgravina@stanford.edu" aria-label="Email Lucas">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.7" d="M3.5 6.5h17v11h-17z"/>
@@ -3462,7 +3454,8 @@
         windowEl.style.zIndex = String(topZ);
       }
 
-      function openWindow(name) {
+      async function openWindow(name) {
+        if (name === "resume" && !(await window.SiteAccess?.unlockResume())) return;
         const windowEl = document.querySelector(`[data-window="${name}"]`);
         if (!windowEl) return;
         windowEl.classList.add("is-open");
@@ -3470,15 +3463,17 @@
           const frame = windowEl.querySelector("[data-travel-map]");
           if (frame.getAttribute("src") === "about:blank") frame.src = "map/?v=20261126-no-dates";
         }
+        if (name === "netflix") {
+          const frame = windowEl.querySelector("[data-netflix]");
+          if (frame.getAttribute("src") === "about:blank") frame.src = "favorites/";
+        }
         setExpanded(name, true);
         focusWindow(windowEl);
-        if (name === "recents") windowEl.querySelector("[data-close]").focus({ preventScroll: true });
       }
 
       function closeWindow(windowEl) {
         windowEl.classList.remove("is-open", "is-maximized");
         setExpanded(windowEl.dataset.window, false);
-        if (windowEl.dataset.window === "recents") document.querySelector('[data-open="recents"]').focus({ preventScroll: true });
         if (windowEl.dataset.window === "spotify") resetSpotifyPlayer();
         if (windowEl.dataset.window === "maps") {
           windowEl.querySelector("[data-travel-map]").contentWindow.postMessage({ type: "travel-map:reset" }, location.origin);
@@ -3583,7 +3578,6 @@
       openWindow("about");
     })();
   </script>
-  <script src="recents/recents.js?v=20261126"></script>
   <script src="assets/music-recommendation.js"></script>
   <script src="assets/lamp-pull-chain.js"></script>
   <script>

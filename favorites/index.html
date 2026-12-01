@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Lucas's favorite films and shows.">
+  <title>Netflix · Lucas's favorites</title>
+  <link rel="stylesheet" href="/assets/site-access.css?v=20261201">
+  <link rel="stylesheet" href="favorites.css?v=20261201">
+  <script src="/assets/site-access.js?v=20261201" defer></script>
+  <script src="favorites.js?v=20261201" defer></script>
+</head>
+<body data-no-private-lock>
+  <header class="nav">
+    <a class="brand" href="./" aria-label="Netflix favorites home">NETFLIX</a>
+    <nav aria-label="Browse favorites"><button class="active" data-filter="all">My List</button><button data-filter="movie">Films</button><button data-filter="show">Series</button></nav>
+    <button id="edit-list" class="edit-list" type="button" aria-label="Unlock editing">Edit list</button>
+    <button id="lock-list" class="edit-list" type="button" hidden>Lock</button>
+    <span class="profile" title="Lucas">L</span>
+  </header>
+  <main>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <img id="hero-art" alt="" hidden>
+      <div class="hero-content"><p class="eyebrow"><span>N</span> LUCAS'S COLLECTION</p><h1 id="hero-title">Worth watching.<br>Worth keeping.</h1><p id="hero-copy">The films and shows that stay with me.</p><div id="hero-actions"></div></div>
+      <div class="hero-mark" aria-hidden="true">N</div>
+    </section>
+    <section class="collection">
+      <div class="collection-heading"><div><p class="eyebrow">THE PERSONAL CUT</p><h2 id="collection-title">My favorites</h2></div><div class="collection-tools"><label class="filter-label"><span class="sr-only">Filter favorites</span><input id="filter" type="search" placeholder="Search my list" autocomplete="off"></label><button id="add-title" class="primary" hidden>+ Add a title</button></div></div>
+      <p class="status" id="status" role="status">Loading my list…</p>
+      <div id="rows"></div>
+      <div id="empty" class="empty" hidden><span class="empty-icon" aria-hidden="true">+</span><h3>The opening credits.</h3><p>No favorites here yet. A good collection starts with one great film.</p><button id="empty-add" class="secondary">Add the first favorite</button></div>
+    </section>
+  </main>
+  <footer>Lucas's personal film &amp; TV collection.</footer>
+  <dialog id="details" class="movie-dialog" aria-labelledby="detail-title"><button class="dialog-close" data-close aria-label="Close details">×</button><div class="detail-layout"><img id="detail-poster" alt=""><div><p class="eyebrow">ON MY LIST</p><h2 id="detail-title"></h2><p id="detail-meta" class="muted"></p><p id="detail-note"></p><a id="detail-link" class="primary" target="_blank" rel="noopener noreferrer" hidden>View on IMDb</a><button id="detail-edit" class="secondary" hidden>Edit this favorite</button></div></div></dialog>
+  <dialog id="editor" class="movie-dialog editor" aria-labelledby="editor-title">
+    <button class="dialog-close" data-close aria-label="Close editor">×</button><p class="eyebrow">MAKE IT YOURS</p><h2 id="editor-title">Add to my list</h2>
+    <form id="search-form" class="title-search"><label for="catalog-search">Find a film or show</label><div><input id="catalog-search" type="search" placeholder="Search by title" minlength="2" maxlength="120" autocomplete="off"><button type="submit" class="secondary">Search</button></div></form>
+    <p id="search-status" class="muted" role="status"></p><div id="search-results"></div>
+    <form id="favorite-form"><p class="manual-note">Choose a result, or enter the details below.</p>
+      <label for="favorite-title">Title</label><input id="favorite-title" required maxlength="200" placeholder="Film or series title">
+      <div class="form-row"><div><label for="favorite-kind">Type</label><select id="favorite-kind"><option value="movie">Film</option><option value="show">Series</option></select></div><div><label for="favorite-year">Year</label><input id="favorite-year" inputmode="numeric" pattern="[0-9]{0,4}" maxlength="4" placeholder="Optional"></div></div>
+      <label for="favorite-note">Why I love it</label><textarea id="favorite-note" maxlength="2000" rows="3" placeholder="A few words about what makes it a favorite…"></textarea>
+      <details class="artwork-fields"><summary>Poster &amp; link</summary><label for="favorite-poster">Poster URL</label><input id="favorite-poster" type="url" placeholder="https://…"><label for="favorite-link">Details or trailer link</label><input id="favorite-link" type="url" placeholder="https://…"></details>
+      <label class="checkbox"><input id="favorite-featured" type="checkbox"> Feature at the top</label>
+      <p id="save-status" class="status" role="status"></p><div class="form-actions"><button id="remove-title" type="button" class="text-button" hidden>Remove from list</button><button type="submit" class="primary">Save favorite</button></div>
+    </form>
+  </dialog>
+  <noscript><p class="status">Enable JavaScript to load the collection.</p></noscript>
+</body>
+</html>

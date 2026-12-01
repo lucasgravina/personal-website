@@ -1,3 +1,4 @@
+import {handleSite} from './site-access.js';
 // Server-side password checks and conditional writes protect the private notebook.
 const ALLOWED_ORIGINS = new Set(['https://lucasgravina.com','https://www.lucasgravina.com']);
 const KEY = 'library/current.json';
@@ -36,6 +37,7 @@ async function authenticate(request,env) {
 export async function handle(request,env) {
   try {
     const path=new URL(request.url).pathname,origin=request.headers.get('Origin');
+    if(path.startsWith('/v1/site/'))return await handleSite(request,env);
     if(origin && !ALLOWED_ORIGINS.has(origin))return response(request,403,{error:'Origin not allowed.'});
     if(request.method==='OPTIONS')return response(request,204,null);
     if(path==='/health')return response(request,200,{ok:true,service:'Margin'});

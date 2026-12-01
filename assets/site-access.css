@@ -1,0 +1,38 @@
+.private-lock{position:fixed;left:8px;bottom:8px;z-index:160;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;opacity:.28;cursor:pointer;transition:opacity .2s,background .2s}
+.private-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.private-lock:hover,.private-lock:focus-visible{opacity:.9;background:#ffffff12}
+.access-dialog{box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);margin:auto;padding:28px;border:1px solid #ffffff24;border-radius:16px;background:#1b1b1b;color:#f5f5f5;box-shadow:0 24px 100px #0009;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:auto;text-align:left}
+.access-dialog *{box-sizing:border-box}
+.access-dialog::backdrop{background:#0009;backdrop-filter:blur(7px)}
+.access-dialog h2{margin:0 30px 6px 0;font-size:23px;letter-spacing:-.04em;color:#fff}
+.access-dialog p{margin:0 0 22px;color:#b8b8b8;font-size:14px}
+.access-dialog label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
+.access-dialog input{width:100%;height:46px;padding:10px 12px;border:1px solid #666;border-radius:7px;background:#252525;color:#fff;font:inherit;outline-offset:3px}
+.access-dialog input:focus{outline:2px solid #b0b0b0}
+.access-dialog [hidden]{display:none!important}
+.access-dialog .access-error{min-height:1.4em;margin:8px 0 10px;font-size:14px;color:#ffaba3}
+.access-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.access-dialog button{min-height:40px;padding:8px 16px;border:1px solid #505050;border-radius:7px;background:#2c2c2c;color:#eee;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.access-dialog button[type=submit]{border-color:#eee;background:#eee;color:#171717}
+.access-dialog button:disabled{opacity:.5;cursor:wait}
+.access-dialog button:focus-visible,.access-dialog a:focus-visible{outline:2px solid #ccc;outline-offset:3px}
+.access-dialog .access-close{position:absolute;top:15px;right:13px;min-height:32px;width:32px;padding:0;border:0;background:transparent;font-size:22px;font-weight:400}
+.access-projects{display:grid;gap:8px;margin:18px 0}
+.access-projects a{display:grid;gap:3px;padding:13px 15px;border:1px solid #ffffff1c;border-radius:9px;background:#ffffff05;color:#fff;text-decoration:none}
+.access-projects a:hover{background:#ffffff0d;border-color:#ffffff40}
+.access-projects strong{font-size:15px;font-weight:600}
+.access-projects small{font-size:13px;color:#aaa}
+.access-projects code{font-size:12px;color:#818181}
+.protected-shell{min-height:100dvh;margin:0;display:grid;place-items:center;background:#111;color:#eee;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.protected-intro{text-align:center;padding:24px}
+.protected-intro p{color:#aaa}
+.protected-intro button{padding:10px 18px;border:1px solid #777;border-radius:8px;background:#eee;color:#171717;font:inherit;cursor:pointer}
+.protected-intro a{display:block;margin-top:22px;color:#aaa;font-size:14px}
+.protected-frame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#111}
+@media(max-width:900px){body:not(.protected-shell) .private-lock{color:#444;opacity:.35}}
+.dock-netflix{display:grid!important;place-items:center;background:#111!important;border:1px solid #4f4f4f!important;color:#e50914!important;font-family:Impact,"Arial Narrow",sans-serif!important;font-size:clamp(15px,2.1cqw,26px)!important;font-weight:900!important;border-radius:22%!important}
+.dock-netflix::before{content:"N";transform:scaleX(.82);text-shadow:2px 0 #9c0610}
+#window-netflix{left:2.5%!important;top:7%!important;width:83%;height:84%;background:#141414}
+#window-netflix.is-maximized{left:1.2%!important;top:6.2%!important;width:84.5%;height:85.8%}
+#window-netflix .window-content{display:block;padding:0;overflow:hidden;background:#141414}
+#window-netflix iframe{display:block;width:100%;height:100%;border:0;background:#141414}
