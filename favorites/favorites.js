@@ -67,7 +67,7 @@
       if (featured.poster) { $('hero-art').src = featured.poster; $('hero-art').onerror = () => { $('hero-art').hidden = true; $('hero').classList.remove('has-art'); }; }
       const more = element('button', 'primary', 'More info'); more.addEventListener('click', () => showDetails(featured)); $('hero-actions').append(more);
     } else {
-      $('hero-title').replaceChildren(document.createTextNode('Worth watching.'), document.createElement('br'), document.createTextNode('Worth keeping.'));
+      $('hero-title').replaceChildren(document.createTextNode('My favorite'), document.createElement('br'), document.createTextNode('films & shows.'));
       $('hero-copy').textContent = 'The films and shows that stay with me.';
       $('hero-art').hidden = true; $('hero').classList.remove('has-art');
     }
@@ -152,6 +152,8 @@
   });
   $('edit-list').addEventListener('click', () => unlockEditor());
   $('lock-list').addEventListener('click', () => { window.SiteAccess.lockProjects(); setEditing(false); status('Editing locked.'); });
+  window.addEventListener('storage', event => { if (event.key === 'lucas:access:projects' && !event.newValue) setEditing(false); });
+  document.addEventListener('site-access:locked', () => setEditing(false));
   $('add-title').addEventListener('click', () => openEditor());
   $('empty-add').addEventListener('click', () => unlockEditor(true));
   $('detail-edit').addEventListener('click', () => openEditor(current));

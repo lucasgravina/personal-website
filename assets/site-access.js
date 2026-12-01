@@ -31,16 +31,23 @@
   }
   positionFolderArrow();
   window.addEventListener('resize', positionFolderArrow, {passive: true});
+  document.querySelector('.folders-callout')?.addEventListener('transitionend', positionFolderArrow);
   if (document.querySelector('.folder-column')) new ResizeObserver(positionFolderArrow).observe(document.querySelector('.folder-column'));
   let pending = null, resumeReady = false, resumePdf = '';
   const keyName = scope => 'lucas:access:' + scope;
   function getToken(scope) {
-    if (tokens.has(scope)) return tokens.get(scope);
-    try { return sessionStorage.getItem(keyName(scope)) || ''; } catch { return ''; }
+    try { return sessionStorage.getItem(keyName(scope)) || ''; } catch { return tokens.get(scope) || ''; }
   }
   function setToken(scope, token) {
     token ? tokens.set(scope, token) : tokens.delete(scope);
     try { token ? sessionStorage.setItem(keyName(scope), token) : sessionStorage.removeItem(keyName(scope)); } catch {}
+  }
+  function lockProjects() {
+    setToken('projects', '');
+    document.querySelectorAll('.protected-frame').forEach(frame => frame.remove());
+    const intro = document.querySelector('.protected-intro');
+    if (intro) intro.hidden = false;
+    document.dispatchEvent(new Event('site-access:locked'));
   }
   async function request(path, scope, options = {}) {
     const response = await fetch(API + path, {cache: 'no-store', credentials: 'omit', ...options, headers: {...(scope && getToken(scope) ? {Authorization: 'Bearer ' + getToken(scope)} : {}), ...options.headers}});
@@ -120,7 +127,7 @@
       link.append(name, detail, path); list.append(link);
     }
     const lock = document.createElement('button'); lock.textContent = 'Lock projects';
-    lock.addEventListener('click', () => { setToken('projects', ''); close(); });
+    lock.addEventListener('click', () => { lockProjects(); close(); });
     content.append(list, lock);
     if (!dialog.open) dialog.showModal();
   }
@@ -158,7 +165,7 @@
   async function unlockProjects() {
     return unlock('projects', async () => { await request('/projects', 'projects'); return true; }, {title: 'Edit favorites', description: 'Enter your private-projects password to edit your list.'});
   }
-  window.SiteAccess = {request, unlockResume, unlockProjects, openDirectory, lockProjects: () => setToken('projects', '')};
+  window.SiteAccess = {request, unlockResume, unlockProjects, openDirectory, lockProjects};
   document.dispatchEvent(new Event('site-access:ready'));
   if (document.body.dataset.protectedPage === 'pittsburgh') {
     const loadPage = async () => {
