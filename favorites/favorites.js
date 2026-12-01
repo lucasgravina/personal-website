@@ -1,13 +1,13 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  let state = {items: [], revision: 0}, editing = false, filter = 'all', current = null, selected = null, saving = false, loaded = false;
+  let state = {items: [], revision: 0}, editing = false, page = 0, current = null, selected = null, saving = false, loaded = false;
   const api = (...args) => window.SiteAccess.request(...args);
   const element = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };
   const metadata = item => [item.year, item.kind === 'movie' ? 'Film' : 'Series', item.genre].filter(Boolean).join(' · ');
-  const status = (message, error = false) => { $('status').textContent = message; $('status').classList.toggle('error', error); };
+  const status = (message, error = false) => { $('status').textContent = message; $('status').hidden = !message; $('status').classList.toggle('error', error); };
   function image(url, title, className = '') {
-    const img = element('img', className); img.src = url; img.alt = title; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    const img = element('img', className); img.src = url; img.alt = title; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
     img.addEventListener('error', () => { img.hidden = true; if (img.previousElementSibling) img.previousElementSibling.hidden = false; });
     return img;
   }
@@ -36,41 +36,21 @@
     const button = element('button', 'movie-card'); button.type = 'button'; button.setAttribute('aria-label', 'View ' + item.title);
     const poster = element('div', 'poster'), fallback = element('span', 'fallback', item.title); poster.append(fallback);
     if (item.poster) { fallback.hidden = true; poster.append(image(item.poster, item.title + ' poster')); }
-    poster.append(element('span', 'card-n', 'N'));
     button.append(poster, element('span', 'card-title', item.title), element('span', 'card-meta', metadata(item)));
     button.addEventListener('click', () => showDetails(item));
     return button;
   }
   function render() {
-    const query = $('filter').value.trim().toLowerCase();
-    const items = state.items.filter(item => (!query || [item.title, item.genre, item.note].join(' ').toLowerCase().includes(query)) && (filter === 'all' || item.kind === filter));
-    $('rows').replaceChildren();
-    for (const [kind, label] of [['movie', 'Films I love'], ['show', 'Series I love']]) {
-      const subset = items.filter(item => item.kind === kind);
-      if (!subset.length) continue;
-      const shelf = element('section', 'shelf'), heading = element('h3', '', label), cards = element('div', 'cards');
-      heading.append(element('span', '', String(subset.length)));
-      subset.forEach(item => cards.append(card(item))); shelf.append(heading, cards); $('rows').append(shelf);
-    }
-    $('empty').hidden = !loaded || !!items.length;
-    $('empty').querySelector('h3').textContent = state.items.length ? 'Nothing in this cut.' : 'The opening credits.';
-    $('empty').querySelector('p').textContent = state.items.length ? 'Try another search or switch between films and series.' : 'No favorites here yet. A good collection starts with one great film.';
-    $('empty-add').hidden = !!state.items.length;
-    $('collection-title').textContent = filter === 'movie' ? 'Favorite films' : filter === 'show' ? 'Favorite series' : 'My favorites';
-    const featured = state.items.find(item => item.featured) || state.items[0];
-    $('hero-actions').replaceChildren();
-    if (featured) {
-      $('hero-title').textContent = featured.title;
-      $('hero-copy').textContent = featured.note || 'One of the stories that stays with me.';
-      $('hero-art').hidden = !featured.poster;
-      $('hero').classList.toggle('has-art', !!featured.poster);
-      if (featured.poster) { $('hero-art').src = featured.poster; $('hero-art').onerror = () => { $('hero-art').hidden = true; $('hero').classList.remove('has-art'); }; }
-      const more = element('button', 'primary', 'More info'); more.addEventListener('click', () => showDetails(featured)); $('hero-actions').append(more);
-    } else {
-      $('hero-title').replaceChildren(document.createTextNode('My favorite'), document.createElement('br'), document.createTextNode('films & shows.'));
-      $('hero-copy').textContent = 'The films and shows that stay with me.';
-      $('hero-art').hidden = true; $('hero').classList.remove('has-art');
-    }
+    const pageCount = Math.max(1, Math.ceil(state.items.length / 4));
+    page = Math.min(page, pageCount - 1);
+    $('rows').replaceChildren(...state.items.slice(page * 4, page * 4 + 4).map(card));
+    $('rows').hidden = !state.items.length;
+    $('empty').hidden = !loaded || !!state.items.length;
+    $('pages').hidden = pageCount <= 1;
+    document.body.classList.toggle('has-pages', pageCount > 1);
+    $('page-number').textContent = (page + 1) + ' / ' + pageCount;
+    $('previous-page').disabled = page === 0;
+    $('next-page').disabled = page === pageCount - 1;
   }
   async function load() {
     status('Loading my list…');
@@ -90,7 +70,6 @@
     $('favorite-title').value = item.title || ''; $('favorite-kind').value = item.kind || 'movie';
     $('favorite-year').value = item.year || ''; $('favorite-note').value = item.note || '';
     $('favorite-poster').value = item.poster || ''; $('favorite-link').value = item.link || '';
-    $('favorite-featured').checked = !!item.featured;
   }
   function openEditor(item) {
     if (!editing) return;
@@ -110,21 +89,21 @@
     $('save-status').textContent = 'Saving…';
     try {
       state = await (await api('/favorites', 'projects', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items, revision: state.revision})})).json();
-      render(); $('editor').close(); status('Saved.'); return true;
+      render(); $('editor').close(); status(''); return true;
     } catch (error) { $('save-status').textContent = error.message; if (error.status === 401) setEditing(false); return false; }
     finally { saving = false; buttons.forEach(button => { button.disabled = false; }); }
   }
   $('favorite-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const item = {...selected, title: $('favorite-title').value.trim(), kind: $('favorite-kind').value, year: $('favorite-year').value, note: $('favorite-note').value.trim(), poster: $('favorite-poster').value.trim(), link: $('favorite-link').value.trim(), featured: $('favorite-featured').checked};
+    const item = {...selected, title: $('favorite-title').value.trim(), kind: $('favorite-kind').value, year: $('favorite-year').value, note: $('favorite-note').value.trim(), poster: $('favorite-poster').value.trim(), link: $('favorite-link').value.trim(), featured: false};
     if (!item.title) return;
     for (const key of ['poster', 'link']) if (item[key]) {
       try { const url = new URL(item[key]); if (url.protocol !== 'https:' || url.username || url.password) throw new Error(); }
       catch { $('save-status').textContent = 'Use an https:// URL for the poster and link.'; return; }
     }
     const index = state.items.findIndex(existing => existing.id === item.id);
-    const next = state.items.map(existing => item.featured ? {...existing, featured: false} : {...existing});
-    if (index >= 0) next[index] = item; else next.unshift(item);
+    const next = state.items.map(existing => ({...existing}));
+    if (index >= 0) next[index] = item; else { next.push(item); page = Math.floor((next.length - 1) / 4); }
     await saveItems(next);
   });
   $('remove-title').addEventListener('click', async () => { if (selected) await saveItems(state.items.filter(item => item.id !== selected.id)); });
@@ -151,17 +130,14 @@
     finally { button.disabled = false; }
   });
   $('edit-list').addEventListener('click', () => unlockEditor());
-  $('lock-list').addEventListener('click', () => { window.SiteAccess.lockProjects(); setEditing(false); status('Editing locked.'); });
+  $('lock-list').addEventListener('click', () => { window.SiteAccess.lockProjects(); setEditing(false); status(''); });
   window.addEventListener('storage', event => { if (event.key === 'lucas:access:projects' && !event.newValue) setEditing(false); });
   document.addEventListener('site-access:locked', () => setEditing(false));
   $('add-title').addEventListener('click', () => openEditor());
   $('empty-add').addEventListener('click', () => unlockEditor(true));
   $('detail-edit').addEventListener('click', () => openEditor(current));
-  $('filter').addEventListener('input', render);
-  document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
-    filter = button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button)); render();
-  }));
+  $('previous-page').addEventListener('click', () => { page = Math.max(0, page - 1); render(); });
+  $('next-page').addEventListener('click', () => { page++; render(); });
   document.querySelectorAll('.movie-dialog').forEach(dialog => {
     dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });

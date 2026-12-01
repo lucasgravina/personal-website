@@ -30,8 +30,8 @@
 .protected-intro a{display:block;margin-top:22px;color:#aaa;font-size:14px}
 .protected-frame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#111}
 @media(max-width:900px){body:not(.protected-shell) .private-lock{color:#444;opacity:.35}}
-.dock-netflix{display:grid!important;place-items:center;background:#111!important;border:1px solid #4f4f4f!important;color:#e50914!important;font-family:Impact,"Arial Narrow",sans-serif!important;font-size:clamp(15px,2.1cqw,26px)!important;font-weight:900!important;border-radius:22%!important}
-.dock-netflix::before{content:"N";transform:scaleX(.82);text-shadow:2px 0 #9c0610}
+.dock-netflix{background:#161616}
+.dock-netflix img{display:block;width:auto;height:70%;pointer-events:none}
 #window-netflix{left:2.5%!important;top:7%!important;width:83%;height:84%;background:#141414}
 #window-netflix.is-maximized{left:1.2%!important;top:6.2%!important;width:84.5%;height:85.8%}
 #window-netflix .window-content{display:block;padding:0;overflow:hidden;background:#141414}
