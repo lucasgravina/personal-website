@@ -30,9 +30,12 @@
 .protected-intro a{display:block;margin-top:22px;color:#aaa;font-size:14px}
 .protected-frame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#111}
 @media(max-width:900px){body:not(.protected-shell) .private-lock{color:#444;opacity:.35}}
-.dock-netflix{background:#161616}
-.dock-netflix img{display:block;width:auto;height:70%;pointer-events:none}
-#window-netflix{left:2.5%!important;top:7%!important;width:83%;height:84%;background:#141414}
-#window-netflix.is-maximized{left:1.2%!important;top:6.2%!important;width:84.5%;height:85.8%}
+.dock-netflix{height:clamp(18px,2.55cqw,34px);min-height:0;overflow:hidden;background:#101010}
+.dock-netflix img{display:block;width:76%;height:76%;min-width:0;min-height:0;object-fit:contain;pointer-events:none}
+#window-netflix{left:2.5%!important;top:7%!important;width:94.5%;height:84%;background:#141414}
+#window-netflix.is-maximized{left:1.2%!important;top:6.2%!important;width:97.6%;height:85.8%}
+#window-netflix .window-titlebar{background:#202020;border-bottom:1px solid #ffffff0a;color:#a8a8a8}
+#window-netflix .window-title{color:#a8a8a8}
+#window-netflix .titlebar-action{color:#a8a8a8}
 #window-netflix .window-content{display:block;padding:0;overflow:hidden;background:#141414}
 #window-netflix iframe{display:block;width:100%;height:100%;border:0;background:#141414}

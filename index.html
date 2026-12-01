@@ -2584,7 +2584,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/site-access.css?v=20261201c" />
+  <link rel="stylesheet" href="assets/site-access.css?v=20261201d" />
   <script src="assets/site-access.js?v=20261201b" defer></script>
   <script>
     (() => {
@@ -2614,7 +2614,7 @@
       <nav class="mobile-gate__links" aria-label="Mobile links">
         <a href="#resume" data-resume-download>Download résumé ↓</a>
         <a href="map/">Travels ↗</a>
-        <a href="favorites/?v=20261201c">Netflix ↗</a>
+        <a href="favorites/?v=20261201d">Netflix ↗</a>
         <a href="mailto:lgravina@stanford.edu">Email ↗</a>
         <a href="https://linkedin.com/in/lucas-gravina/" target="_blank" rel="noopener">LinkedIn ↗</a>
       </nav>
@@ -2873,7 +2873,7 @@
               <button class="traffic maximize" type="button" data-maximize aria-label="Maximize Netflix"></button>
             </div>
             <h2 class="window-title">Netflix · Lucas’s Collection</h2>
-            <a class="titlebar-action" href="favorites/?v=20261201c" target="_blank" rel="noopener">Open full screen</a>
+            <a class="titlebar-action" href="favorites/?v=20261201d" target="_blank" rel="noopener">Open full screen</a>
           </header>
           <div class="window-content"><iframe data-netflix title="Lucas's favorite films and shows" src="about:blank"></iframe></div>
         </article>
@@ -3214,7 +3214,7 @@
               <path d="M4.8 8.8c4.8-1.4 10.3-.9 14 1.2M5.8 12.2c4.1-1.1 8.8-.7 12.1 1M6.8 15.3c3.3-.8 7-.5 9.8.8" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
             </svg>
           </button>
-          <button class="dock-icon dock-netflix" type="button" data-open="netflix" aria-label="Open Netflix" aria-controls="window-netflix" aria-expanded="false" title="Netflix"><img src="assets/netflix-n.svg" alt="" aria-hidden="true"></button>
+          <button class="dock-icon dock-netflix" type="button" data-open="netflix" aria-label="Open Netflix" aria-controls="window-netflix" aria-expanded="false" title="Netflix"><img src="assets/netflix-icon.png" width="64" height="64" alt="" aria-hidden="true"></button>
           <a class="dock-icon dock-mail" href="mailto:lgravina@stanford.edu" aria-label="Email Lucas">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.7" d="M3.5 6.5h17v11h-17z"/>
@@ -3317,6 +3317,10 @@
 
       document.addEventListener("pointermove", (event) => {
         if (event.pointerType === "touch") return;
+        if (event.target.closest?.(".desktop-dock, iframe")) {
+          cursorBubble.classList.remove("is-visible", "is-interactive", "is-pressed");
+          return;
+        }
         pointerTargetX = event.clientX;
         pointerTargetY = event.clientY;
         cursorBubble.classList.add("is-visible");
@@ -3338,6 +3342,10 @@
         if (document.hidden) releaseCursorPress();
       });
       document.documentElement.addEventListener("mouseleave", () => cursorBubble.classList.remove("is-visible"));
+      // Parent pointer events stop at an iframe; never leave the bubble over the dock.
+      document.querySelectorAll("iframe, .desktop-dock").forEach((surface) => {
+        surface.addEventListener("pointerenter", () => cursorBubble.classList.remove("is-visible", "is-interactive", "is-pressed"));
+      });
 
       [false, true].forEach((duplicate) => {
         photoSources.forEach((source, index) => {
@@ -3465,7 +3473,7 @@
         }
         if (name === "netflix") {
           const frame = windowEl.querySelector("[data-netflix]");
-          if (frame.getAttribute("src") === "about:blank") frame.src = "favorites/?v=20261201c";
+          if (frame.getAttribute("src") === "about:blank") frame.src = "favorites/?v=20261201d";
         }
         setExpanded(name, true);
         focusWindow(windowEl);

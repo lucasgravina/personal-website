@@ -36,7 +36,9 @@
     const button = element('button', 'movie-card'); button.type = 'button'; button.setAttribute('aria-label', 'View ' + item.title);
     const poster = element('div', 'poster'), fallback = element('span', 'fallback', item.title); poster.append(fallback);
     if (item.poster) { fallback.hidden = true; poster.append(image(item.poster, item.title + ' poster')); }
-    button.append(poster, element('span', 'card-title', item.title), element('span', 'card-meta', metadata(item)));
+    const info = element('span', 'card-info');
+    info.append(element('span', 'card-title', item.title), element('span', 'card-meta', metadata(item)), element('span', 'card-more', 'More info'));
+    poster.append(info); button.append(poster);
     button.addEventListener('click', () => showDetails(item));
     return button;
   }
