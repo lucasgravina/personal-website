@@ -2614,7 +2614,7 @@
       <nav class="mobile-gate__links" aria-label="Mobile links">
         <a href="#resume" data-resume-download>Download résumé ↓</a>
         <a href="map/">Travels ↗</a>
-        <a href="favorites/">Netflix ↗</a>
+        <a href="favorites/?v=20261201b">Netflix ↗</a>
         <a href="mailto:lgravina@stanford.edu">Email ↗</a>
         <a href="https://linkedin.com/in/lucas-gravina/" target="_blank" rel="noopener">LinkedIn ↗</a>
       </nav>
@@ -2873,7 +2873,7 @@
               <button class="traffic maximize" type="button" data-maximize aria-label="Maximize Netflix"></button>
             </div>
             <h2 class="window-title">Netflix · My favorites</h2>
-            <a class="titlebar-action" href="favorites/" target="_blank" rel="noopener">Open full screen</a>
+            <a class="titlebar-action" href="favorites/?v=20261201b" target="_blank" rel="noopener">Open full screen</a>
           </header>
           <div class="window-content"><iframe data-netflix title="Lucas's favorite films and shows" src="about:blank"></iframe></div>
         </article>
@@ -3465,7 +3465,7 @@
         }
         if (name === "netflix") {
           const frame = windowEl.querySelector("[data-netflix]");
-          if (frame.getAttribute("src") === "about:blank") frame.src = "favorites/";
+          if (frame.getAttribute("src") === "about:blank") frame.src = "favorites/?v=20261201b";
         }
         setExpanded(name, true);
         focusWindow(windowEl);
