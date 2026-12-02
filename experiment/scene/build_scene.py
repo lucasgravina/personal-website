@@ -15,6 +15,7 @@ P.add_argument('--samples', type=int, default=64)
 P.add_argument('--state', choices=['on','off','clay'], default='on')
 P.add_argument('--output', default=str(Path(__file__).resolve().parents[1] / 'renders'))
 P.add_argument('--save-blend', action='store_true')
+P.add_argument('--save-linear', action='store_true', help='Save scene-linear EXR for exposure and shadow grading')
 args = P.parse_args()
 ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / 'assets/textures'
@@ -29,12 +30,12 @@ sc.cycles.use_adaptive_sampling = True
 sc.cycles.adaptive_threshold = .012 if args.samples >= 128 else .035
 sc.cycles.use_denoising = True
 sc.cycles.denoiser = 'OPENIMAGEDENOISE'
-sc.cycles.max_bounces = 10
-sc.cycles.diffuse_bounces = 4
+sc.cycles.max_bounces = 16
+sc.cycles.diffuse_bounces = 8
 sc.cycles.glossy_bounces = 6
 sc.cycles.transmission_bounces = 8
 sc.cycles.transparent_max_bounces = 8
-sc.cycles.sample_clamp_indirect = 4
+sc.cycles.sample_clamp_indirect = 10
 sc.render.threads_mode = 'FIXED'; sc.render.threads = 6
 sc.render.resolution_x = args.width
 sc.render.resolution_y = round(args.width * 9 / 16)
@@ -43,9 +44,10 @@ sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_mode = 'RGB'
 sc.render.film_transparent = False
 sc.view_settings.view_transform = 'AgX'
-try: sc.view_settings.look = 'AgX - Medium High Contrast'
+try: sc.view_settings.look = 'AgX - Medium Low Contrast'
 except TypeError: pass
-sc.view_settings.exposure = .0
+sc.view_settings.exposure = 2.0
+sc.view_settings.gamma = 1.4  # Recover deep shadows without additional light sources.
 
 def rgb(hex_value):
     h=hex_value.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
@@ -191,11 +193,23 @@ for poly in desk.data.polygons:
 wall=mat('Charcoal lime plaster','#343632',0,.94)
 n=wall.node_tree.nodes;l=wall.node_tree.links;b=n.get('Principled BSDF')
 nt=n.new('ShaderNodeTexNoise');nt.inputs['Scale'].default_value=6;nt.inputs['Detail'].default_value=4
-cr=n.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.15;cr.color_ramp.elements[0].color=rgb('#111611');cr.color_ramp.elements[1].position=.85;cr.color_ramp.elements[1].color=rgb('#23291F')
+cr=n.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.15;cr.color_ramp.elements[0].color=rgb('#434439');cr.color_ramp.elements[1].position=.85;cr.color_ramp.elements[1].color=rgb('#626452')
 l.new(nt.outputs['Fac'],cr.inputs[0]);l.new(cr.outputs['Color'],b.inputs['Base Color'])
 fine=n.new('ShaderNodeTexNoise');fine.inputs['Scale'].default_value=430;fine.inputs['Detail'].default_value=2
 bn=n.new('ShaderNodeBump');bn.inputs['Distance'].default_value=.0005;bn.inputs['Strength'].default_value=.18;l.new(fine.outputs['Fac'],bn.inputs['Height']);l.new(bn.outputs['Normal'],b.inputs['Normal'])
 box('Plaster wall',(0,.52,1.5),(4,.08,3),wall,.001)
+
+# An actual room returns the lamp's light to the objects. These passive surfaces
+# are outside the camera frame: no hidden fill lights or emissive bounce cards.
+room_paint=mat('Warm off-white room paint','#D6CDBB',0,.86)
+ceiling_paint=mat('Matte white ceiling','#E4DFD4',0,.92)
+floor_paint=mat('Light oak room floor','#B39B79',0,.72)
+box('Room left wall',(-1.6,-1.1,1.35),(.08,3.2,2.7),room_paint,0)
+box('Room right wall',(1.6,-1.1,1.35),(.08,3.2,2.7),room_paint,0)
+box('Wall behind the viewer',(0,-2.75,1.35),(3.2,.08,2.7),room_paint,0)
+box('Room ceiling',(0,-1.1,2.72),(3.2,3.35,.08),ceiling_paint,0)
+box('Room floor',(0,-1.1,-.04),(3.2,3.35,.08),floor_paint,0)
+
 
 # Compact turned brass banker's lamp, composed against the original reference.
 lamp_start=set(bpy.data.objects)
@@ -227,10 +241,10 @@ for j in range(RINGS):
 shade=mesh('Cased glass shade, open underside',vs,fs,glass_green,True);shade.data.materials.append(milk)
 solid=shade.modifiers.new('Glass wall 2.5 mm','SOLIDIFY');solid.thickness=.0025;solid.offset=-1;solid.material_offset=1;solid.material_offset_rim=1
 be=shade.modifiers.new('Fire-polished rim','BEVEL');be.width=.001;be.segments=3
-bulb=mat('Frosted warm LED glass','#FFDEB0',0,.4,**{'Emission Color':(1,.63,.30,1),'Emission Strength':18 if args.state!='off' else 0})
+bulb=mat('Frosted warm LED glass','#FFDEB0',0,.4,**{'Emission Color':(1,.63,.30,1),'Emission Strength':10 if args.state!='off' else 0})
 sphere('Frosted tubular lamp bulb',(HX,LY,desk_z+.292),(.069,.018,.018),bulb)
 cyl('E27 socket',(HX+.073,LY,desk_z+.292),.018,.032,ivory,(0,math.pi/2,0))
-if args.state!='off':area('Warm 2700K light inside the shade',(HX,LY,desk_z+.282),(HX,LY,desk_z),2,.15,(1,.67,.39),'RECTANGLE',.04)
+if args.state!='off':area('Warm 2700K light inside the shade',(HX,LY,desk_z+.282),(HX,LY,desk_z),4.0,.15,(1,.67,.39),'RECTANGLE',.04)
 for i in range(40):
     z=desk_z+.275-i*.0042
     sphere('Pull chain brass bead',(HX+.077,LY-.055,z),(.00145,)*3,brass,12,8)
@@ -399,16 +413,13 @@ for x,t in [(-.032,'FM  AUX'),(.032,'VOL')]:label('Radio control label',t,(RX+x,
 sphere('Power indicator',(RX,front-.001,desk_z+.080),(.0008,.00035,.0008),glass_black,16,8)
 
 # Subtle reflected light from the active LCD; the DOM is composited into this plane.
-if args.state!='off':area('LCD spill', (MX,MY-.02,screen_cz),(MX,-.35,desk_z),.7,.54,(.63,.76,1),'RECTANGLE',.28)
+if args.state!='off':area('Faint LCD spill', (MX,MY-.02,screen_cz),(MX,-.35,desk_z),.12,.54,(.63,.76,1),'RECTANGLE',.28)
 
-# Physical studio environment and a warm practical lamp. All illumination is rendered.
-world=bpy.data.worlds.new('Dim studio environment');world.use_nodes=True;sc.world=world
-wn=world.node_tree.nodes;wl=world.node_tree.links;env=wn.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(str(TEX/'brown_photostudio_02_1k.hdr'))
-wl.new(env.outputs['Color'],wn.get('Background').inputs['Color']);room_level=.018 if args.state=='off' else 1.0
-wn.get('Background').inputs['Strength'].default_value=.008*room_level
-area('Large soft window, camera left',(-.95,-.20,1.85),(0,.12,1.05),10*room_level,.75,(.80,.87,1.0),'RECTANGLE',1.0)
-area('Soft upper edge reflection',(.90,.30,1.65),(.1,.15,1.0),8*room_level,.65,(1.0,.88,.72),'RECTANGLE',.90)
-area('Very soft frontal fill',(.3,-1.2,1.30),(0,.1,.95),7*room_level,1.5,(1.0,.93,.84))
+# The lamp and faint display spill are the only lighting sources.
+# A zero-strength world removes all environment illumination and reflections.
+world=bpy.data.worlds.new('Unlit room');world.use_nodes=True;sc.world=world
+world.node_tree.nodes.get('Background').inputs['Color'].default_value=(0,0,0,1)
+world.node_tree.nodes.get('Background').inputs['Strength'].default_value=0
 
 camdata=bpy.data.cameras.new('Level desk portrait 70mm');cam=bpy.data.objects.new('Desk portrait camera',camdata);sc.collection.objects.link(cam)
 cam.location=(0,-2.195,1.19);cam.rotation_euler=(math.pi/2,0,0)
@@ -431,3 +442,9 @@ sc.render.filepath=str(OUT/('desk-'+args.state+'-'+str(args.width)+'.png'))
 print('SCENE_READY',len(bpy.data.objects),'objects',len(bpy.data.materials),'materials',flush=True)
 bpy.ops.render.render(write_still=True)
 print('RENDER_COMPLETE',sc.render.filepath,flush=True)
+if args.save_linear:
+    sc.render.image_settings.file_format='OPEN_EXR'
+    sc.render.image_settings.color_depth='32'
+    bpy.data.images['Render Result'].save_render(str(OUT/('desk-'+args.state+'-linear.exr')),scene=sc)
+    print('LINEAR_SAVED',args.state,flush=True)
+

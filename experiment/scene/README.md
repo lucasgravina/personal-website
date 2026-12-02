@@ -29,10 +29,13 @@ this is not a claim that the old image depicts those exact products.
 ## Rendering decisions
 
 - [Cycles](https://docs.blender.org/manual/en/latest/render/cycles/index.html)
-  traces the lamp's illumination, reflections and contact shadows. The light-off
-  image is rendered with the practical bulb and LCD spill disabled and room
-  illumination reduced to 1.8% of its on-state value; it is a separate light
-  transport solution, not a dark filter over the light-on image.
+  traces the lamp's illumination, reflections and contact shadows. The lit
+  scene uses only the lamp bulb and a very faint LCD spill (0.12 W area light).
+  All window, studio and fill lights are removed, and the world has zero
+  illumination. Passive room walls, floor and ceiling return the lamp’s light
+  to the desk; they have no emission. The lamp area source is 4 W, while the
+  screen spill remains 0.12 W. Eight diffuse bounces resolve the room reflections. The light-off image has no active light sources; the glowing
+  pull chain is an interface cue composited by the browser.
 - [Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html)
   separates metallic brass/aluminum, glass, plastic and coated wood. Color maps
   use sRGB; normal and roughness maps use non-color data.
@@ -47,7 +50,8 @@ this is not a claim that the old image depicts those exact products.
 - [AgX](https://docs.blender.org/manual/en/latest/render/color_management.html)
   provides highlight roll-off. The camera is 70 mm, f/16, exactly level and
   parallel to the display. Vertical lens shift frames the desk without tilting
-  the screen. Exposure is fixed between the two lighting states.
+  the screen. Exposure is +2 stops, with a gentler contrast curve and shadow recovery
+  (gamma 1.4). These camera settings are fixed between lighting states.
 - The final web images are rendered at 1920 × 1080 with adaptive sampling and
   OpenImageDenoise. WebP conversion only compresses the rendered output.
 - `projection.json` comes from Blender's camera. The CSS homography maps all
@@ -67,8 +71,8 @@ Requires Python 3.13 with `bpy==5.3.0`, or a compatible Blender installation.
 Textures are included in `../assets/textures/`.
 
 ```sh
-python3 build_scene.py --width 1920 --samples 160 --state on --save-blend --output /tmp/desk-renders
-python3 build_scene.py --width 1920 --samples 128 --state off --output /tmp/desk-renders
+python3 build_scene.py --width 1920 --samples 160 --state on --save-blend --save-linear --output /tmp/desk-renders
+python3 build_scene.py --width 1920 --samples 16 --state off --output /tmp/desk-renders
 python3 sync_desktop.py
 ```
 
@@ -84,15 +88,17 @@ embed stylesheet and message bridge. Run it after changes to the main desktop.
 ## Asset credits
 
 - **Wood Table Large** — Dimitrios Savva / [Poly Haven](https://polyhaven.com/a/wood_table_large), [CC0](https://polyhaven.com/license).
-- **Brown Photostudio 02** — [Poly Haven](https://polyhaven.com/a/brown_photostudio_02), CC0. Used as low-intensity lighting/reflection data, not a background photograph.
+- **Brown Photostudio 02** — [Poly Haven](https://polyhaven.com/a/brown_photostudio_02), CC0. Retained as an unused asset from the earlier studio-lighting study. The current scene does not load it.
 - **Apple vector mark** — [Simple Icons](https://simpleicons.org/), CC0 icon geometry. The Apple trademark remains its owner's property.
 - All object geometry and procedural materials were authored for this scene.
 
 ## Validation
 
-Revision 2 (December 2, 2026) compared successive material and composition
-renders with the original background. The final images use 1920 × 1080 Cycles
-renders at 160 samples for the lit scene and 128 samples for the dark scene.
+Revision 4 (December 2, 2026) restores visibility through lamp output,
+reflected room light and camera exposure, while retaining only the lamp and
+faint screen spill as emitters. Final images use 1920 × 1080 Cycles renders at
+160 samples for the lit scene and 16 for the unlit scene (no active emitters). The scene source is inspected to confirm that the only
+active area lights belong to the lamp and display and the world strength is zero.
 
 The browser checks cover screen alignment, a downward pull, an upward drag that
 does not switch the lamp, keyboard activation, settling back to rest, expansion

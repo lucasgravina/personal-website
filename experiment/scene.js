@@ -94,7 +94,7 @@
   screen.addEventListener('load',()=>document.body.classList.add('screen-ready'));
   window.addEventListener('resize',layout,{passive:true});
   window.visualViewport?.addEventListener('resize',layout,{passive:true});
-  fetch('assets/projection.json?v=20261202r2').then(response=>{
+  fetch('assets/projection.json?v=20261202r4').then(response=>{
     if(!response.ok)throw new Error('Scene projection is unavailable');
     return response.json();
   }).then(data=>{projection=data;layout();document.body.classList.add('scene-ready');window.initExperimentPullChain();}).catch(()=>{
