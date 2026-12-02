@@ -16,8 +16,8 @@ roughness, wear, and lighting are artistic approximations rather than CAD scans.
 | Object | Reference | Modeled details |
 | --- | --- | --- |
 | 27-inch iMac | [Apple, late 2012 specifications](https://support.apple.com/en-gb/112433), [design announcement](https://www.apple.com/newsroom/2012/10/23All-New-iMac-Features-Stunning-Design-Brilliant-Display-Faster-Performance/) | 65 cm wide, 51.6 cm overall height; 59.8 × 33.64 cm active 16:9 panel; glass bezel, aluminum chin and rear housing, bent stand, webcam, cable, inlaid vector mark |
-| Banker's lamp | [SOO classic brass lamp](https://sooinc.com/product/classic-brass-bankers-lamp/), [Manufactum cased-glass construction](https://en.manufactum.dk/banker-lamp-a71633/) | 43 cm height, 20 cm base, 22.5 × 14 × 8 cm shade; turned brass base, pivot hardware, open green glass shell, separate white liner, bulb, socket, individual pull-chain beads |
-| Magic Keyboard | [Apple specifications](https://support.apple.com/en-bw/112443) | 27.9 × 11.49 cm case; thin wedge, individual staggered keycaps, printed legends and feet |
+| Banker's lamp | [SOO classic brass lamp](https://sooinc.com/product/classic-brass-bankers-lamp/), [Manufactum cased-glass construction](https://en.manufactum.dk/banker-lamp-a71633/) | Compact proportions matched to the original composition: approximately 32.7 cm high, 15.2 cm base and 21 cm shade; offset head, turned brass base, pivot hardware, open green glass shell, translucent opal liner, bulb and socket |
+| Magic Keyboard with Numeric Keypad | [Apple specifications](https://support.apple.com/en-ph/112037), [US keyboard layout](https://www.apple.com/shop/product/mxcj3ll/a/magic-keyboard-with-numeric-keypad-us-english) | 41.87 × 11.49 cm case; thin wedge, full-size arrows, navigation cluster, number pad, individual staggered keycaps, printed legends and feet |
 | Magic Mouse | [Apple specifications](https://support.apple.com/de-ch/111885) | 11.35 × 5.71 × 2.16 cm; crowned top surface, aluminum chassis and material seam |
 | PAL BT radio | [Tivoli Audio product and photographs](https://tivoliaudio.com/products/pal-bt-bluetooth-fm-portable-radio) | Approximately 15.3 × 9.2 × 11.5 cm; rounded cabinet, three controls, tuning scale, perforated grille, cloth backing, printed labels and feet |
 | Desk | [Poly Haven Wood Table Large](https://polyhaven.com/a/wood_table_large) | 172 × 92 cm tabletop; photographic diffuse, normal and roughness maps at physical scale; rounded edge and restrained varnish |
@@ -30,22 +30,36 @@ this is not a claim that the old image depicts those exact products.
 
 - [Cycles](https://docs.blender.org/manual/en/latest/render/cycles/index.html)
   traces the lamp's illumination, reflections and contact shadows. The light-off
-  image is rendered with the practical bulb and LCD spill disabled; it is not a
-  dark filter over the light-on image.
+  image is rendered with the practical bulb and LCD spill disabled and room
+  illumination reduced to 1.8% of its on-state value; it is a separate light
+  transport solution, not a dark filter over the light-on image.
 - [Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html)
   separates metallic brass/aluminum, glass, plastic and coated wood. Color maps
   use sRGB; normal and roughness maps use non-color data.
-- The lamp uses a thin glass shell with an opaque white liner, informed by real
-  cased-glass construction. Its green outer shade is not an emissive green blob.
+- The lamp uses a 2.5 mm green glass shell with a diffuse/translucent white inner
+  surface, informed by real cased-glass construction. Light from the modeled
+  bulb transmits through the shade; the shade itself has no emission. The
+  [Translucent BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/translucent.html)
+  scatters transmitted light, while the outer glass retains glossy reflections.
+  The optical values are artist-tuned approximations, not measured glass data.
 - Small bevels create actual edge reflections. Roughness variation is restrained
   so every object does not share the same shiny, uniform finish.
 - [AgX](https://docs.blender.org/manual/en/latest/render/color_management.html)
-  provides highlight roll-off. The camera is 51 mm, f/16, with subtle optical
-  depth of field; exposure is fixed between the two lighting states.
+  provides highlight roll-off. The camera is 70 mm, f/16, exactly level and
+  parallel to the display. Vertical lens shift frames the desk without tilting
+  the screen. Exposure is fixed between the two lighting states.
 - The final web images are rendered at 1920 × 1080 with adaptive sampling and
   OpenImageDenoise. WebP conversion only compresses the rendered output.
 - `projection.json` comes from Blender's camera. The CSS homography maps all
-  four monitor corners to their rendered positions, including perspective.
+  four monitor corners to their rendered positions. The new camera produces a
+  true rectangle with equal horizontal and vertical scale, so the desktop is
+  undistorted. Its visible area is approximately 39% larger than the first render.
+- The pull chain is an SVG overlay anchored to the 3D scene’s exported chain
+  endpoints. Pointer capture supports dragging, switch travel and damped
+  recoil; clicks and keyboard activation also work. Cancellation does not
+  toggle the lamp. The dark state adds a restrained warm halo to keep the chain
+  findable. A matching 3D chain remains in the Blender source but is hidden
+  in the web render to avoid a second stationary chain.
 
 ## Rebuild
 
@@ -76,9 +90,13 @@ embed stylesheet and message bridge. Run it after changes to the main desktop.
 
 ## Validation
 
-Three draft render iterations and two full-resolution passes preceded publication. Checks included
-object proportions, glass-shade construction, specular reflections, tabletop
-grain direction, visible keyboard and mouse, and monitor edge alignment. The
-projective transform was checked against all four exported corners with error
-below 0.001 pixels. The isolated desktop was checked in Chrome: the collection loads, music opens,
-and the résumé password prompt unlocks the protected document.
+Revision 2 (December 2, 2026) compared successive material and composition
+renders with the original background. The final images use 1920 × 1080 Cycles
+renders at 160 samples for the lit scene and 128 samples for the dark scene.
+
+The browser checks cover screen alignment, a downward pull, an upward drag that
+does not switch the lamp, keyboard activation, settling back to rest, expansion
+of the desktop, and the final on/off lighting. The lamp, computer and keyboard
+remain within the scene’s safe framing margins.
+
+![Revised desk in the browser](preview.webp)

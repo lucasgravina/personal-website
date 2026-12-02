@@ -74,8 +74,12 @@ brass_dark=mat('Brass in recessed joints','#6B512C',1,.34)
 aluminum=mat('Satin bead-blasted aluminum','#B9BEC4',1,.29,**{'Anisotropic':.35})
 noise_rough(aluminum,440,.25,.32,.000006)
 aluminum_edge=mat('Machined aluminum edge','#D0D3D7',1,.19)
-glass_green=mat('Emerald cased glass, polished outer layer','#0B5229',0,.16,**{'IOR':1.51,'Coat Weight':.35,'Coat Roughness':.14,'Transmission Weight':.08})
-milk=mat('White diffusing glass liner','#E9E6DA',0,.25,**{'Subsurface Weight':.18,'Subsurface Scale':.0015,'Transmission Weight':.08,'IOR':1.51})
+glass_green=mat('Emerald cased glass, polished outer layer','#005319',0,.12,**{'IOR':1.5,'Coat Weight':0,'Coat Roughness':.12,'Transmission Weight':.94})
+milk=bpy.data.materials.new('Opal glass liner, diffuse transmission');milk.use_nodes=True
+mn=milk.node_tree.nodes;ml=milk.node_tree.links;mn.clear()
+mo=mn.new('ShaderNodeOutputMaterial');md=mn.new('ShaderNodeBsdfDiffuse');mt=mn.new('ShaderNodeBsdfTranslucent');mm=mn.new('ShaderNodeMixShader')
+md.inputs['Color'].default_value=rgb('#E8E7DD');mt.inputs['Color'].default_value=rgb('#E8E7DD');mm.inputs[0].default_value=.68
+ml.new(md.outputs[0],mm.inputs[1]);ml.new(mt.outputs[0],mm.inputs[2]);ml.new(mm.outputs[0],mo.inputs['Surface'])
 ivory=mat('Warm white keycap polymer','#EAE9E4',0,.28)
 mouse_white=mat('Magic Mouse glazed crown','#EDEEEA',0,.20,**{'Coat Weight':.55,'Coat Roughness':.13})
 ink=mat('Key legend printing','#414549',0,.8)
@@ -193,46 +197,56 @@ fine=n.new('ShaderNodeTexNoise');fine.inputs['Scale'].default_value=430;fine.inp
 bn=n.new('ShaderNodeBump');bn.inputs['Distance'].default_value=.0005;bn.inputs['Strength'].default_value=.18;l.new(fine.outputs['Fac'],bn.inputs['Height']);l.new(bn.outputs['Normal'],b.inputs['Normal'])
 box('Plaster wall',(0,.52,1.5),(4,.08,3),wall,.001)
 
-# Turned brass banker's lamp: 43 cm total height, 20 cm base, 22.5 cm shade.
-LX,LY=-.485,.09
+# Compact turned brass banker's lamp, composed against the original reference.
+lamp_start=set(bpy.data.objects)
+LX,LY=-.480,.160
+HX=LX+.035
+LAMP_Z_SCALE=.92
 profile=[(.065,0),(.096,0),(.099,.002),(.100,.005),(.100,.018),(.098,.021),(.096,.022),(.096,.024),(.087,.024),(.086,.026),(.086,.031),(.084,.033),(.075,.033),(.073,.035),(.073,.039),(.070,.041),(.060,.044),(.044,.052),(.030,.064),(.023,.078),(.019,.083)]
-lathe('Brass base, continuous turned profile',(LX,LY),desk_z,profile,brass)
-cyl('Felt lamp foot',(LX,LY,desk_z+.001),.092,.002,rubber)
-lathe('Stepped stem',(LX,LY),desk_z,[(.014,.078),(.014,.092),(.020,.097),(.020,.125),(.015,.130),(.012,.137),(.0095,.142),(.0095,.291),(.012,.296),(.012,.300),(.009,.304)],brass)
+lathe('Brass base, continuous turned profile',(LX,LY),desk_z,[(r*.76,z*.9) for r,z in profile],brass)
+cyl('Felt lamp foot',(LX,LY,desk_z+.001),.070,.002,rubber)
+lathe('Stepped stem',(LX,LY),desk_z,[(.014,.078),(.014,.092),(.020,.097),(.020,.125),(.015,.130),(.012,.137),(.0055,.142),(.0055,.254),(.008,.258),(.008,.263),(.006,.267)],brass)
 for z in [.098,.126]:cyl('Stem ferrule',(LX,LY,desk_z+z),.0205,.002,brass_dark)
-tube('Curved brass yoke',[(LX-.123,LY,desk_z+.362),(LX-.113,LY+.045,desk_z+.322),(LX,LY+.060,desk_z+.302),(LX+.113,LY+.045,desk_z+.322),(LX+.123,LY,desk_z+.362)],.0045,brass)
+tube('Curved brass yoke',[(HX-.114,LY,desk_z+.287),(HX-.108,LY+.055,desk_z+.275),(LX,LY+.061,desk_z+.267),(HX+.108,LY+.055,desk_z+.275),(HX+.114,LY,desk_z+.287)],.0045,brass)
 for side in [-1,1]:
-    cyl('Shade pivot boss',(LX+side*.122,LY,desk_z+.362),.008,.014,brass,(0,math.pi/2,0))
-    cyl('Pivot screw head',(LX+side*.132,LY,desk_z+.362),.006,.003,brass_dark,(0,math.pi/2,0))
-    box('Pivot screw slot',(LX+side*.134,LY,desk_z+.362),(.0006,.008,.0012),brass_dark,.0001)
+    cyl('Shade pivot boss',(HX+side*.114,LY,desk_z+.287),.008,.014,brass,(0,math.pi/2,0))
+    cyl('Pivot screw head',(HX+side*.124,LY,desk_z+.287),.006,.003,brass_dark,(0,math.pi/2,0))
+    box('Pivot screw slot',(HX+side*.126,LY,desk_z+.287),(.0006,.008,.0012),brass_dark,.0001)
 vs=[];fs=[];RINGS=36;SEGS=128
 for j in range(RINGS+1):
     theta=(j/RINGS)*(math.pi/2-.0001);rr=math.cos(theta)
     for i in range(SEGS):
         a=i*math.tau/SEGS
-        x=.1125*math.copysign(abs(math.cos(a))**.35,math.cos(a))*rr**.24
+        x=.105*math.copysign(abs(math.cos(a))**.35,math.cos(a))*rr**.24
         y=.070*math.copysign(abs(math.sin(a))**.82,math.sin(a))*rr
-        z=.350+.080*math.sin(theta)
-        angle=math.radians(-10); yy=y*math.cos(angle)-(z-.362)*math.sin(angle); zz=y*math.sin(angle)+(z-.362)*math.cos(angle)+.362
-        vs.append((LX+x,LY+yy,desk_z+zz))
+        z=.275+.080*math.sin(theta)
+        angle=math.radians(-5); yy=y*math.cos(angle)-(z-.287)*math.sin(angle); zz=y*math.sin(angle)+(z-.287)*math.cos(angle)+.287
+        vs.append((HX+x,LY+yy,desk_z+zz))
 for j in range(RINGS):
     for i in range(SEGS):fs.append((j*SEGS+i,j*SEGS+(i+1)%SEGS,(j+1)*SEGS+(i+1)%SEGS,(j+1)*SEGS+i))
 shade=mesh('Cased glass shade, open underside',vs,fs,glass_green,True);shade.data.materials.append(milk)
 solid=shade.modifiers.new('Glass wall 2.5 mm','SOLIDIFY');solid.thickness=.0025;solid.offset=-1;solid.material_offset=1;solid.material_offset_rim=1
 be=shade.modifiers.new('Fire-polished rim','BEVEL');be.width=.001;be.segments=3
-bulb=mat('Frosted warm LED glass','#FFDEB0',0,.4,**{'Emission Color':(1,.63,.30,1),'Emission Strength':4 if args.state!='off' else 0})
-sphere('Frosted tubular lamp bulb',(LX,LY,desk_z+.367),(.069,.018,.018),bulb)
-cyl('E27 socket',(LX+.073,LY,desk_z+.367),.018,.032,ivory,(0,math.pi/2,0))
-if args.state!='off':area('Warm 2700K light inside the shade',(LX,LY,desk_z+.357),(LX,LY,desk_z),13,.15,(1,.67,.39),'RECTANGLE',.04)
+bulb=mat('Frosted warm LED glass','#FFDEB0',0,.4,**{'Emission Color':(1,.63,.30,1),'Emission Strength':18 if args.state!='off' else 0})
+sphere('Frosted tubular lamp bulb',(HX,LY,desk_z+.292),(.069,.018,.018),bulb)
+cyl('E27 socket',(HX+.073,LY,desk_z+.292),.018,.032,ivory,(0,math.pi/2,0))
+if args.state!='off':area('Warm 2700K light inside the shade',(HX,LY,desk_z+.282),(HX,LY,desk_z),2,.15,(1,.67,.39),'RECTANGLE',.04)
 for i in range(40):
-    z=desk_z+.350-i*.0042
-    sphere('Pull chain brass bead',(LX+.086,LY-.055,z),(.00145,)*3,brass,12,8)
-    if i<39:cyl('Pull chain connector',(LX+.086,LY-.055,z-.0021),.00042,.002,brass,vertices=8)
-lathe('Pull chain finial',(LX+.086,LY-.055),desk_z+.169,[(.002,0),(.003,.003),(.003,.010),(.002,.014)],brass)
+    z=desk_z+.275-i*.0042
+    sphere('Pull chain brass bead',(HX+.077,LY-.055,z),(.00145,)*3,brass,12,8)
+    if i<39:cyl('Pull chain connector',(HX+.077,LY-.055,z-.0021),.00042,.002,brass,vertices=8)
+lathe('Pull chain finial',(HX+.077,LY-.055),desk_z+.094,[(.002,0),(.003,.003),(.003,.010),(.002,.014)],brass)
 tube('Lamp power cord',[(LX,LY+.08,desk_z+.007),(LX-.025,.26,desk_z+.003),(LX+.035,.40,desk_z+.003),(LX+.055,.52,.65)],.002,rubber)
 
+# Match the shorter lamp in the original composition; retain a 3D chain in source.
+from mathutils import Matrix
+lamp_transform=Matrix.Translation((0,0,desk_z)) @ Matrix.Diagonal((1,1,LAMP_Z_SCALE,1)) @ Matrix.Translation((0,0,-desk_z))
+for obj in set(bpy.data.objects)-lamp_start:
+    obj.matrix_world=lamp_transform @ obj.matrix_world
+    if obj.name.startswith('Pull chain'):obj.hide_render=True
+
 # 27 inch iMac, dimensioned from Apple's specification: 65 x 51.6 x 20.3 cm.
-MX,MY=.055,.155
+MX,MY=.040,.155
 body_bottom=desk_z+.071;body_top=desk_z+.516;body_c=(body_top+body_bottom)/2
 panel('Aluminum unibody front',(MX,MY,body_c),.650,.445,.012,.017,aluminum,.0008)
 panel('Curved rear enclosure',(MX,MY+.026,body_c+.007),.618,.405,.045,.025,aluminum,.005)
@@ -283,17 +297,17 @@ while i<len(tokens):
         cur=p3
 logo_outline(outline)
 
-# 2015 Magic Keyboard: full, individually modeled staggered key rows.
-KX,KY=.035,-.205;KW,KD=.279,.1149
-verts=[(KX+x,KY+y,desk_z+z) for x,y,z in [(-KW/2,-KD/2,.0007),(KW/2,-KD/2,.0007),(KW/2,KD/2,.0007),(-KW/2,KD/2,.0007),(-KW/2,-KD/2,.0027),(KW/2,-KD/2,.0027),(KW/2,KD/2,.0089),(-KW/2,KD/2,.0089)]]
+# Full-size Magic Keyboard with numeric keypad: 41.87 x 11.49 cm.
+BODY_KX=MX;KX=BODY_KX-.06985;KY=-.080;KW,KD=.4187,.1149
+verts=[(BODY_KX+x,KY+y,desk_z+z) for x,y,z in [(-KW/2,-KD/2,.0007),(KW/2,-KD/2,.0007),(KW/2,KD/2,.0007),(-KW/2,KD/2,.0007),(-KW/2,-KD/2,.0027),(KW/2,-KD/2,.0027),(KW/2,KD/2,.0089),(-KW/2,KD/2,.0089)]]
 case=mesh('Magic Keyboard aluminum wedge',verts,[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],aluminum);bevel(case,.0015,4)
 rows=[
- [(s,1) for s in ['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','⏻']],
+ [(s,1) for s in ['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','eject']],
  [(s,1) for s in ['`','1','2','3','4','5','6','7','8','9','0','-','=']]+[('delete',1.5)],
  [('tab',1.5)]+[(s,1) for s in ['Q','W','E','R','T','Y','U','I','O','P','[',']','\\']],
  [('caps',1.75)]+[(s,1) for s in ['A','S','D','F','G','H','J','K','L',';',"'"]]+[('return',1.75)],
  [('shift',2.25)]+[(s,1) for s in ['Z','X','C','V','B','N','M',',','.','/']]+[('shift',2.25)],
- [('fn',1),('control',1),('option',1),('command',1.25),('',5.5),('command',1.25),('option',1),('◀',1),('▲',1),('▶',1)]
+ [('control',1.5),('option',1.25),('command',1.5),('',6.0),('command',1.5),('option',1.25),('control',1.5)]
 ]
 for ri,row in enumerate(rows):
     total=sum(w for _,w in row);unit=.268/total;left=KX-.134
@@ -306,11 +320,29 @@ for ri,row in enumerate(rows):
         if text:
             size=.0025 if ri==0 or len(text)>1 else .0035
             label('Printed '+text,text,(xx,yy,desk_z+surf+.00161),size,ink)
-for x in [-.105,.105]:
-    for y in [-.043,.043]:cyl('Keyboard foot',(KX+x,KY+y,desk_z+.00055),.004,.0011,rubber,vertices=24)
+# Separate navigation cluster and numeric keypad, following Apple's top-down layout.
+def extra_key(text,x,ri,width=.0162,depth=None,rowspan=1):
+    yy=KY+.045-ri*.018-(rowspan-1)*.009
+    depth=depth or (.0125 if ri==0 else .0156+(rowspan-1)*.018)
+    surf=.0027+(yy-KY+KD/2)/KD*.0062
+    box('Key '+text,(x,yy,desk_z+surf+.0008),(width,depth,.0015),ivory,.0007)
+    label('Printed '+text,text,(x,yy,desk_z+surf+.00161),.0025 if len(text)>1 else .0035,ink)
+nav_rows=[['F13','F14','F15'],['fn','home','pg up'],['del','end','pg dn']]
+for ri,row in enumerate(nav_rows):
+    for ci,text in enumerate(row):extra_key(text,BODY_KX+.083+ci*.018,ri)
+extra_key('up',BODY_KX+.101,4)
+for ci,text in enumerate(['left','down','right']):extra_key(text,BODY_KX+.083+ci*.018,5)
+num_rows=[['F16','F17','F18','F19'],['clear','=','/','*'],['7','8','9','-'],['4','5','6','+'],['1','2','3',None],[None,None,'.',None]]
+for ri,row in enumerate(num_rows):
+    for ci,text in enumerate(row):
+        if text:extra_key(text,BODY_KX+.141+ci*.018,ri)
+extra_key('0',BODY_KX+.150,5,width=.0342)
+extra_key('enter',BODY_KX+.195,4,rowspan=2)
+for x in [-.18,.18]:
+    for y in [-.043,.043]:cyl('Keyboard foot',(BODY_KX+x,KY+y,desk_z+.00055),.004,.0011,rubber,vertices=24)
 
 # Magic Mouse: 11.35 x 5.71 x 2.16 cm, crowned multi-touch glass over a thin chassis.
-UX,UY=.275,-.213
+UX,UY=.315,-.087
 base_vs=[];base_n=96
 for z in [.0018,.005]:
     for i in range(base_n):
@@ -333,7 +365,7 @@ for j in range(R):
 mouse=mesh('Seamless curved mouse crown',vs,fs,mouse_white,True)
 
 # Real PAL BT proportions, with tuning scale, three controls, and perforated metal grille.
-RX,RY=.515,.155;RW,RD,RH=.092,.115,.153;front=RY-RD/2-.001
+RX,RY=.460,.155;RW,RD,RH=.092,.115,.153;front=RY-RD/2-.001
 box('PAL BT charcoal cabinet',(RX,RY,desk_z+RH/2+.002),(RW,RD,RH),radio_mat,.005)
 for x in [-.031,.031]:box('Radio rubber foot',(RX+x,RY,desk_z+.001),(.015,.07,.002),rubber,.001)
 cyl('Speaker cloth behind the grille',(RX,front-.0001,desk_z+.044),.030,.001,black,(math.pi/2,0,0))
@@ -372,21 +404,22 @@ if args.state!='off':area('LCD spill', (MX,MY-.02,screen_cz),(MX,-.35,desk_z),.7
 # Physical studio environment and a warm practical lamp. All illumination is rendered.
 world=bpy.data.worlds.new('Dim studio environment');world.use_nodes=True;sc.world=world
 wn=world.node_tree.nodes;wl=world.node_tree.links;env=wn.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(str(TEX/'brown_photostudio_02_1k.hdr'))
-wl.new(env.outputs['Color'],wn.get('Background').inputs['Color']);wn.get('Background').inputs['Strength'].default_value=.035
-area('Large soft window, camera left',(-.95,-.20,1.85),(0,.12,1.05),14,.75,(.80,.87,1.0),'RECTANGLE',1.0)
-area('Soft upper edge reflection',(.90,.30,1.65),(.1,.15,1.0),9,.65,(1.0,.88,.72),'RECTANGLE',.90)
-area('Very soft frontal fill',(.3,-1.2,1.30),(0,.1,.95),4,1.5,(1.0,.93,.84))
+wl.new(env.outputs['Color'],wn.get('Background').inputs['Color']);room_level=.018 if args.state=='off' else 1.0
+wn.get('Background').inputs['Strength'].default_value=.008*room_level
+area('Large soft window, camera left',(-.95,-.20,1.85),(0,.12,1.05),10*room_level,.75,(.80,.87,1.0),'RECTANGLE',1.0)
+area('Soft upper edge reflection',(.90,.30,1.65),(.1,.15,1.0),8*room_level,.65,(1.0,.88,.72),'RECTANGLE',.90)
+area('Very soft frontal fill',(.3,-1.2,1.30),(0,.1,.95),7*room_level,1.5,(1.0,.93,.84))
 
-camdata=bpy.data.cameras.new('Desk portrait 50mm');cam=bpy.data.objects.new('Desk portrait camera',camdata);sc.collection.objects.link(cam)
-cam.location=(.075,-1.86,1.21);target=Vector((.010,.10,.962));cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
-camdata.type='PERSP';camdata.lens=51;camdata.sensor_width=36;camdata.clip_start=.01;camdata.clip_end=30
+camdata=bpy.data.cameras.new('Level desk portrait 70mm');cam=bpy.data.objects.new('Desk portrait camera',camdata);sc.collection.objects.link(cam)
+cam.location=(0,-2.195,1.19);cam.rotation_euler=(math.pi/2,0,0)
+camdata.type='PERSP';camdata.lens=70;camdata.shift_y=-.198;camdata.sensor_width=36;camdata.clip_start=.01;camdata.clip_end=30
 camdata.dof.use_dof=True;camdata.dof.focus_distance=(Vector((MX,MY,1.0))-cam.location).length;camdata.dof.aperture_fstop=16
 sc.camera=cam
 bpy.context.view_layer.update()
 corners=[(MX-screen_w/2,MY-.00955,screen_cz+screen_h/2),(MX+screen_w/2,MY-.00955,screen_cz+screen_h/2),(MX+screen_w/2,MY-.00955,screen_cz-screen_h/2),(MX-screen_w/2,MY-.00955,screen_cz-screen_h/2)]
 def project(v):
     p=world_to_camera_view(sc,cam,Vector(v));return [p.x,1-p.y]
-projection={'screen':[project(c) for c in corners],'lamp':project((LX+.086,LY-.055,desk_z+.23)),'radio':project((RX,front,desk_z+.09)),'width':sc.render.resolution_x,'height':sc.render.resolution_y,'camera':{'position':list(cam.location),'lens':camdata.lens,'fstop':camdata.dof.aperture_fstop},'state':args.state}
+projection={'screen':[project(c) for c in corners],'lamp':project((HX+.077,LY-.055,desk_z+.185*LAMP_Z_SCALE)),'chain':{'anchor':project((HX+.077,LY-.055,desk_z+.275*LAMP_Z_SCALE)),'tip':project((HX+.077,LY-.055,desk_z+.101*LAMP_Z_SCALE))},'radio':project((RX,front,desk_z+.09)),'width':sc.render.resolution_x,'height':sc.render.resolution_y,'camera':{'position':list(cam.location),'lens':camdata.lens,'fstop':camdata.dof.aperture_fstop,'shift_y':camdata.shift_y,'rotation':list(cam.rotation_euler)},'state':args.state}
 (OUT/'projection.json').write_text(json.dumps(projection,indent=2))
 if args.state=='clay':
     clay=mat('Clay inspection','#B0B0B0',0,.7)

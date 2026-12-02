@@ -4,23 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b0e0b">
+  <meta name="theme-color" content="#030403">
   <title>Lucas — Desk experiment</title>
   <meta name="description" content="A little desk on the internet. An experiment by Lucas Gravina.">
-  <link rel="preload" as="image" href="assets/desk-on.webp">
+  <link rel="preload" as="image" href="assets/desk-on.webp?v=20261202r2">
   <link rel="stylesheet" href="/assets/site-access.css?v=20261201e">
-  <link rel="stylesheet" href="scene.css?v=1">
+  <link rel="stylesheet" href="scene.css?v=20261202r2">
   <script src="/assets/site-access.js?v=20261201b" defer></script>
-  <script src="scene.js?v=2" defer></script>
+  <script src="chain.js?v=20261202r2" defer></script>
+  <script src="scene.js?v=20261202r2" defer></script>
 </head>
 <body class="light-on">
   <main aria-label="Lucas's desk">
     <div id="stage" aria-hidden="true">
-      <img class="room room-off" src="assets/desk-off.webp" width="1920" height="1080" alt="" decoding="async">
-      <img class="room room-on" src="assets/desk-on.webp" width="1920" height="1080" alt="" fetchpriority="high">
+      <img class="room room-off" src="assets/desk-off.webp?v=20261202r2" width="1920" height="1080" alt="" decoding="async">
+      <img class="room room-on" src="assets/desk-on.webp?v=20261202r2" width="1920" height="1080" alt="" fetchpriority="high">
     </div>
     <iframe id="screen" src="desktop.html" title="Lucas's interactive desktop" width="1280" height="720" allow="autoplay; fullscreen" tabindex="0"></iframe>
-    <button id="lamp" class="hotspot" aria-label="Pull the lamp cord to turn off the light" aria-pressed="true"><span>Pull the cord</span></button>
+    <button id="lamp" class="hotspot" aria-label="Pull the lamp cord to turn off the light" aria-pressed="true">
+      <svg class="lamp-cord-visual" viewBox="0 0 50 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><radialGradient id="chain-weight" cx="30%" cy="24%" r="78%"><stop offset="0" stop-color="#f3e4bd"/><stop offset=".35" stop-color="#c6a05d"/><stop offset="1" stop-color="#49371d"/></radialGradient></defs>
+        <path class="lamp-cord-shadow" data-cord-shadow d="M25 72L25 0"/>
+        <path class="lamp-cord-chain" data-cord-chain d="M25 72L25 0"/>
+        <path class="lamp-cord-glint" data-cord-glint d="M25 72L25 0"/>
+        <g data-cord-weight transform="translate(25 72)"><ellipse class="lamp-cord-weight" rx="3" ry="2"/></g>
+      </svg>
+      <span>Pull the cord</span>
+    </button>
     <button id="radio" class="hotspot" aria-label="Open music on the radio"><span>Tune in</span></button>
     <p id="hint" aria-live="polite">Pull the cord. Try the radio.</p>
     <nav class="tools" aria-label="Desk controls">

@@ -54,7 +54,9 @@
       const [x,y]=fromScene(point), width=Math.max(32,bw*sw), height=Math.max(40,bh*sh);
       Object.assign(button.style,{left:`${x-width/2}px`,top:`${y-height/2}px`,width:`${width}px`,height:`${height}px`});
     };
-    hitbox(lamp,projection.lamp,.043,.225);
+    const anchor=fromScene(projection.chain.anchor), tip=fromScene(projection.chain.tip);
+    const chainLength=tip[1]-anchor[1], chainWidth=Math.max(44,chainLength*.26);
+    Object.assign(lamp.style,{left:`${anchor[0]-chainWidth/2}px`,top:`${anchor[1]}px`,width:`${chainWidth}px`,height:`${chainLength/0.72}px`});
     hitbox(radio,projection.radio,.092,.225);
   }
 
@@ -68,6 +70,7 @@
     if (!on) screen.contentWindow?.postMessage({type:'experiment:pause'},location.origin);
   }
   function setFocus(value) {
+    document.dispatchEvent(new Event('experiment:chain-reset'));
     focused=value;
     if (focused) setLight(true);
     document.body.classList.toggle('focused',focused);
@@ -75,7 +78,7 @@
     expand.innerHTML=focused?'Back to desk <span aria-hidden="true">↙</span>':'Expand desktop <span aria-hidden="true">↗</span>';
     layout();
   }
-  lamp.addEventListener('click',()=>setLight(!on));
+  document.addEventListener('experiment:lamp-toggle',event=>setLight(event.detail.on));
   radio.addEventListener('click',()=>{
     setLight(true);
     screen.contentWindow?.postMessage({type:'experiment:music'},location.origin);
@@ -91,10 +94,10 @@
   screen.addEventListener('load',()=>document.body.classList.add('screen-ready'));
   window.addEventListener('resize',layout,{passive:true});
   window.visualViewport?.addEventListener('resize',layout,{passive:true});
-  fetch('assets/projection.json').then(response=>{
+  fetch('assets/projection.json?v=20261202r2').then(response=>{
     if(!response.ok)throw new Error('Scene projection is unavailable');
     return response.json();
-  }).then(data=>{projection=data;layout();document.body.classList.add('scene-ready');}).catch(()=>{
+  }).then(data=>{projection=data;layout();document.body.classList.add('scene-ready');window.initExperimentPullChain();}).catch(()=>{
     document.querySelector('#hint').textContent='The desk could not load. Please refresh or open the original site.';
     screen.hidden=true;lamp.hidden=true;radio.hidden=true;expand.hidden=true;
   });

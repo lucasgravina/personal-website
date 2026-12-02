@@ -1,7 +1,7 @@
-:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b0e0b;color:#e5e3db}
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#030403;color:#e5e3db}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{min-height:100svh;background:#0b0e0b}
+body{min-height:100svh;background:#030403}
 button,a{-webkit-tap-highlight-color:transparent}
 button{font:inherit}
 button:focus-visible,a:focus-visible{outline:2px solid #e8c994;outline-offset:5px}
@@ -31,3 +31,17 @@ body:not(.light-on) #screen{pointer-events:none}
 .noscript{position:fixed;left:20px;right:20px;bottom:50px;text-align:center;font-size:14px}.noscript a{color:inherit}
 @media(max-width:600px){.tools{left:24px;right:24px;bottom:30px;justify-content:center;gap:28px}.tools a,.tools button{font-size:12px}#hint{left:20px;right:20px;bottom:85px;text-align:center;font-size:12px}.private-lock{bottom:22px;left:7px}.hotspot span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The interactive chain follows the anchor and tip exported by Blender. */
+#lamp{touch-action:none;user-select:none;-webkit-user-select:none}
+#lamp.is-pulling{cursor:grabbing}
+#lamp span{bottom:9%;font-size:12px}
+.lamp-cord-visual{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #000b);transition:filter .7s}
+.lamp-cord-shadow,.lamp-cord-chain,.lamp-cord-glint{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lamp-cord-shadow{stroke:#302517;stroke-width:2.1}
+.lamp-cord-chain{stroke:#bc9d60;stroke-width:1.55;stroke-dasharray:.62 1.18}
+.lamp-cord-glint{stroke:#f4dfac;stroke-width:.45;stroke-dasharray:.32 1.48}
+.lamp-cord-weight{fill:url(#chain-weight);stroke:#604821;stroke-width:.5;vector-effect:non-scaling-stroke}
+body:not(.light-on) .lamp-cord-visual{filter:drop-shadow(0 0 2px #e4c37888) drop-shadow(0 0 5px #d2b77633)}
+body:not(.light-on) .lamp-cord-chain{stroke:#c3b28a}
+body:not(.light-on) .lamp-cord-glint{stroke:#eee0bc}
