@@ -37,7 +37,9 @@
   function layout() {
     if (!projection) return;
     const w=window.innerWidth, h=window.innerHeight;
-    const scale=Math.min(w/1920,h/1080), sw=1920*scale, sh=1080*scale;
+    // Fill common laptop proportions while keeping every object inside the frame.
+    const scale=Math.min(Math.max(w/1920,h/1080),w/(1920*.95),h/(1080*.90));
+    const sw=1920*scale, sh=1080*scale;
     const left=(w-sw)/2, top=(h-sh)/2;
     stage.style.transform=`translate(${left}px,${top}px) scale(${scale})`;
     const fromScene=([x,y])=>[left+x*sw,top+y*sh];
