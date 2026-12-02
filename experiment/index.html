@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0e0b">
+  <title>Lucas — Desk experiment</title>
+  <meta name="description" content="A little desk on the internet. An experiment by Lucas Gravina.">
+  <link rel="preload" as="image" href="assets/desk-on.webp">
+  <link rel="stylesheet" href="/assets/site-access.css?v=20261201e">
+  <link rel="stylesheet" href="scene.css?v=1">
+  <script src="/assets/site-access.js?v=20261201b" defer></script>
+  <script src="scene.js?v=1" defer></script>
+</head>
+<body class="light-on">
+  <main aria-label="Lucas's desk">
+    <div id="stage" aria-hidden="true">
+      <img class="room room-off" src="assets/desk-off.webp" width="1920" height="1080" alt="" decoding="async">
+      <img class="room room-on" src="assets/desk-on.webp" width="1920" height="1080" alt="" fetchpriority="high">
+    </div>
+    <iframe id="screen" src="desktop.html" title="Lucas's interactive desktop" width="1280" height="720" allow="autoplay; fullscreen" tabindex="0"></iframe>
+    <button id="lamp" class="hotspot" aria-label="Pull the lamp cord to turn off the light" aria-pressed="true"><span>Pull the cord</span></button>
+    <button id="radio" class="hotspot" aria-label="Open music on the radio"><span>Tune in</span></button>
+    <p id="hint" aria-live="polite">Pull the cord. Try the radio.</p>
+    <nav class="tools" aria-label="Desk controls">
+      <button id="expand" aria-pressed="false">Expand desktop <span aria-hidden="true">↗</span></button>
+      <a href="/">Original site <span aria-hidden="true">↗</span></a>
+    </nav>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to explore the desk, or <a href="/">visit the original site</a>.</p></noscript>
+</body>
+</html>
