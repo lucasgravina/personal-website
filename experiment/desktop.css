@@ -1,0 +1,6 @@
+/* This document is the existing desktop UI, framed by the Blender scene. */
+html,body{width:1280px!important;height:720px!important;min-height:0!important;margin:0!important;overflow:hidden!important;background:transparent!important}
+body::before,body::after,.mobile-gate,.concept-header,.desk-darkness,.desk-warmth,.lamp-pull,.lamp-callout,.radio-callout,.scene-radio,.music-sticky,.monitor-callout,.folders-callout,.monitor-photo,.monitor-shadow-pass,.monitor-light-pass,.cursor-bubble{display:none!important}
+.concept,.monitor-stage{position:absolute!important;inset:0!important;display:block!important;width:1280px!important;height:720px!important;min-height:0!important;padding:0!important;margin:0!important;aspect-ratio:auto!important;transform:none!important}
+.monitor-stage::before,.monitor-stage::after,.desktop-screen::before,.desktop-screen::after{display:none!important}
+.desktop-screen,body.lamp-is-on .desktop-screen{position:absolute!important;inset:0!important;width:1280px!important;height:720px!important;border-radius:0!important;filter:none!important;box-shadow:none!important;transform:none!important}
